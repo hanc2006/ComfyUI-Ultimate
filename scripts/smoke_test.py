@@ -35,10 +35,10 @@ assert numpy.__version__.startswith("2.2"), numpy.__version__
 import google.protobuf  # noqa: E402
 assert google.protobuf.__version__.startswith("4.25"), google.protobuf.__version__
 
-# --- torch cu128 ---
+# --- torch cu130 ---
 import torch  # noqa: E402
 assert "+cu128" in torch.__version__, torch.__version__
-assert torch.version.cuda == "12.8", torch.version.cuda
+assert torch.version.cuda == "13.0", torch.version.cuda
 
 # --- HuggingFace set coherence (the split_torch_state_dict canary) ---
 from huggingface_hub import split_torch_state_dict_into_shards  # noqa: F401,E402

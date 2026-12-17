@@ -1,19 +1,17 @@
 # =============================================================================
-# constraints.txt — ComfyUI Ultimate (cu128 / py3.12 / sm_120 Blackwell)
+# constraints.txt — ComfyUI Ultimate (cu130 / py3.12 / sm_120 Blackwell)
 # Applied to EVERY pip/uv install via PIP_CONSTRAINT / UV_CONSTRAINT.
 # Bounds versions only; never installs. ABI-sensitive packages are == hard-pinned.
-# Baseline generated 2026-06-14. Re-verify vs live cu128 index on any bump.
 # =============================================================================
 
-# --- PyTorch triple (cu128, Blackwell sm_120). torchvision 0.23.0 hard-pins
-#     torch==2.8.0, so this triple is mutually locked. Installed from
-#     download.pytorch.org/whl/cu128 (see Dockerfile). ---
-torch==2.8.0+cu128
-torchvision==0.23.0+cu128
-torchaudio==2.8.0+cu128
+# --- PyTorch triple (cu130, Blackwell sm_120). Installed from
+#     download.pytorch.org/whl/cu130 (see Dockerfile). ---
+torch==2.10.0+cu130
+torchvision==0.25.0+cu130
+torchaudio==2.10.0+cu130
 
-# --- Triton paired with torch 2.8.0 (auto-pulled by the torch cu128 wheel). ---
-triton==3.4.0
+# --- Triton paired with torch 2.10.0 (auto-pulled by the torch cu130 wheel). ---
+triton==3.6.0
 
 # --- numpy 2.x + its compiled gatekeepers (numba is the numpy-2.x pinch point) ---
 numpy==2.2.6
@@ -24,8 +22,9 @@ llvmlite==0.44.0
 #     reinstalled in the final normalization layer (Dockerfile). ---
 opencv-contrib-python-headless==4.11.0.86
 
-# --- onnxruntime: the single GPU winner (cuDNN 9 / CUDA 12.x). ---
-onnxruntime-gpu==1.22.0
+# --- onnxruntime: installed from Microsoft's CUDA 13 feed in Step 8.
+#     Keep major bound >=1.24.0 (1.20.x breaks on CUDA 13 CCCL/Thrust). ---
+onnxruntime-gpu>=1.24.0
 
 # --- HuggingFace set: modern VLM support (Qwen3-VL requires transformers>=4.57.0) ---
 transformers>=4.57.0
@@ -38,7 +37,7 @@ safetensors>=0.5.3
 
 # --- protobuf under RMBG <6 cap, above mediapipe floor ---
 protobuf==4.25.8
-# mediapipe 0.10.30+ dropped the numpy<2 cap (recon's 0.10.21 would hard-fail vs numpy 2.2.6)
+# mediapipe 0.10.30+ dropped the numpy<2 cap
 mediapipe==0.10.35
 pillow==11.3.0
 simpleeval==1.0.3
