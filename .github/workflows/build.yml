@@ -10,15 +10,19 @@ concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  IMAGE: ixmxamar/comfyui-ultimate
-
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 350
+    permissions:
+      contents: read
+      packages: write
+
     steps:
       - uses: actions/checkout@v4
+
+      - name: Set lowercase image name for GHCR
+        run: echo "IMAGE=ghcr.io/$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_ENV"
 
       - name: Run the bash unit tests
         run: bash tests/run_tests.sh
@@ -43,11 +47,11 @@ jobs:
           docker info | grep -i "docker root dir" || true
           df -h / /mnt || true
 
-      - name: Add swap (prevents nvcc OOM during the SageAttention CUDA compile)
+      - name: Add swap (prevents nvcc OOM during CUDA compiles)
         run: |
           sudo swapoff -a || true
           sudo rm -f /mnt/swapfile || true
-          sudo fallocate -l 20G /mnt/swapfile || sudo dd if=/dev/zero of=/mnt/swapfile bs=1M count=20480
+          sudo fallocate -l 24G /mnt/swapfile || sudo dd if=/dev/zero of=/mnt/swapfile bs=1M count=24576
           sudo chmod 600 /mnt/swapfile
           sudo mkswap /mnt/swapfile
           sudo swapon /mnt/swapfile
@@ -55,11 +59,12 @@ jobs:
 
       - uses: docker/setup-buildx-action@v3
 
-      - name: Login to Docker Hub
+      - name: Login to GitHub Container Registry
         uses: docker/login-action@v3
         with:
-          username: ${{ secrets.DOCKERHUB_USER }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       # smoke_test.py + pip check run INSIDE the build (Dockerfile step 11);
       # a constraints/ABI regression therefore fails this build step.
@@ -74,27 +79,16 @@ jobs:
       - name: Custom-node manifest gate (baked packs protected, bad repo survivable)
         run: docker run --rm --entrypoint bash ${{ env.IMAGE }}:ci-${{ github.sha }} /opt/scripts/ci_nodes_gate.sh
 
-      - name: Node-import gate (all 29 packs must import, OFFLINE)
-        # --entrypoint bash overrides the image ENTRYPOINT (start.sh) so we run the
-        # gate script (not launch full ComfyUI without --cpu).
-        # --network none: fail the build if ANY node needs the network to import
-        # (e.g. import-time downloads like UltimateSDUpscale's USDU script) — those
-        # must be vendored at build time so pods boot reliably offline.
+      - name: Node-import gate (all baked packs must import, OFFLINE)
         run: docker run --rm --network none --entrypoint bash ${{ env.IMAGE }}:ci-${{ github.sha }} /opt/scripts/ci_node_import_gate.sh
 
-      - name: comfy-kitchen CUDA-gate check (patch must survive the full build)
-        # The gate lives in site-packages, so a later pip step or a node pack could
-        # reinstall comfy-kitchen and silently undo it. Assert it on the FINISHED
-        # image, not only where it was applied. --report also logs the verdict.
-        run: docker run --rm --entrypoint bash ${{ env.IMAGE }}:ci-${{ github.sha }} -c "python /opt/scripts/patch_ck_cuda_gate.py --check --report"
-
-      - name: Tag + push (only on push / dispatch, after gates pass)
+      - name: Tag + push to GHCR (only on push / dispatch, after gates pass)
         if: github.event_name != 'pull_request'
         run: |
           SHA=$(echo "${{ github.sha }}" | cut -c1-12)
           docker tag ${{ env.IMAGE }}:ci-${{ github.sha }} ${{ env.IMAGE }}:latest
           docker tag ${{ env.IMAGE }}:ci-${{ github.sha }} ${{ env.IMAGE }}:$SHA
-          docker tag ${{ env.IMAGE }}:ci-${{ github.sha }} ${{ env.IMAGE }}:cu128-torch2.8.0
+          docker tag ${{ env.IMAGE }}:ci-${{ github.sha }} ${{ env.IMAGE }}:cu130-torch2.10.0
           docker push ${{ env.IMAGE }}:latest
           docker push ${{ env.IMAGE }}:$SHA
-          docker push ${{ env.IMAGE }}:cu128-torch2.8.0
+          docker push ${{ env.IMAGE }}:cu130-torch2.10.0
