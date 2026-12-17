@@ -2,7 +2,7 @@
 """Neutralize ComfyUI-Manager's PIPFixer.torch_rollback.
 
 Manager's fix_broken() runs on every startup; its hardcoded version map maxes at
-torch 2.7.0, so our 2.8.0+cu128 triggers a --force PyPI reinstall that would wipe
+torch 2.10.0+cu130 triggers a --force PyPI reinstall that would wipe
 the sm_120 build. Rewrite torch_rollback() to a no-op. Idempotent.
 """
 import glob

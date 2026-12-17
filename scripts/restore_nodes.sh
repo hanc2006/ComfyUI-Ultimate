@@ -12,13 +12,13 @@ WORKSPACE="${WORKSPACE:-/workspace}"
 MANIFEST="$(cn_manifest_path)"
 LOG="$(cn_log_path)"
 
-# Ensure virtualenv python/pip are always used and PyTorch cu128 wheel index is available
+# Ensure virtualenv python/pip are always used and PyTorch cu130 wheel index is available
 export PATH="/opt/venv/bin:$PATH"
 export VIRTUAL_ENV="/opt/venv"
 unset PIP_CONSTRAINT
 unset UV_CONSTRAINT
 export PIP_NO_CACHE_DIR=0
-export PIP_EXTRA_INDEX_URL="${PIP_EXTRA_INDEX_URL:-https://download.pytorch.org/whl/cu128}"
+export PIP_EXTRA_INDEX_URL="${PIP_EXTRA_INDEX_URL:-https://download.pytorch.org/whl/cu130}"
 
 # Wheel cache on the volume, so the second boot is far faster than the first.
 export PIP_CACHE_DIR="${PIP_CACHE_DIR:-$WORKSPACE/pip-cache}"

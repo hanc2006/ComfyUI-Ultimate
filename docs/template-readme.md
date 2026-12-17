@@ -1,6 +1,6 @@
 # ComfyUI Ultimate
 
-**A batteries-included ComfyUI for RunPod.** CUDA 12.8, PyTorch 2.8 (cu128), Triton,
+**A batteries-included ComfyUI for RunPod.** CUDA 13.0, PyTorch 2.10 (cu130), Triton,
 **SageAttention 2.2**, **FlashAttention 2.8.3** and **29 curated custom-node packs** pinned to exact
 commits are baked in, so a pod boots straight into a fully-loaded ComfyUI. **No model weights ship**;
 you pull those onto a volume that keeps them.
@@ -89,12 +89,5 @@ the global `--use-sage-attention` flag, which can black-frame some WAN/Qwen mode
 200). If `curl -sI localhost:<port>` answers on the pod, it is fine — just open the link.
 
 **Models disappeared after a restart.** No Network Volume was attached at `/workspace`.
-
-## Links
-
-- **Source and full documentation** — <https://github.com/IxMxAMAR/ComfyUI-Ultimate>
-- **Issues and requests** — <https://github.com/IxMxAMAR/ComfyUI-Ultimate/issues>
-- **Tags** — `latest`, `cu128-torch2.8.0`, plus a per-commit SHA. CI rebuilds `latest` and **fails
-  unless all 29 node packs import cleanly** offline.
 
 MIT licensed. ComfyUI and the bundled custom nodes belong to their respective authors.

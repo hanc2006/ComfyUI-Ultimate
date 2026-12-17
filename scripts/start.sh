@@ -69,10 +69,6 @@ python /opt/scripts/configure_manager.py "$WORKSPACE/user/__manager" "$WORKSPACE
   || echo "[start] WARN manager configuration reported an error; continuing"
 
 # --- Restore user-pinned custom nodes onto LOCAL disk (see comfy_nodes.txt) ---
-# Nodes installed at runtime via ComfyUI-Manager live on the pod's local disk and
-# die with the pod. They are restored here from a manifest on the volume rather
-# than by symlinking custom_nodes onto it, so node code still imports at local
-# NVMe speed. Never fatal: a dead node repo must not stop the pod booting.
 bash /opt/scripts/restore_nodes.sh || echo "[start] WARN node restore reported an error; continuing"
 
 # 3. Quick OpenCV normalization check (in case a restored node brought in GUI opencv-python)
@@ -80,15 +76,6 @@ if [ "$(python -c 'import importlib.metadata as md; print(len([d for d in ("open
   echo "[start] Normalizing OpenCV variants..."
   pip uninstall -y opencv-python opencv-python-headless opencv-contrib-python >/dev/null 2>&1 || true
   pip install --no-deps opencv-contrib-python-headless==4.11.0.86 >/dev/null 2>&1 || true
-fi
-
-# --- comfy-kitchen CUDA gate. Re-applied every boot: updating ComfyUI inside a
-#     pod reinstalls comfy-kitchen, which undoes the build-time patch and brings
-#     back the MiniMax H3 / convrot VAE decode crash ("detect_k_anchor kernel
-#     launch failed: CUDA driver version is insufficient"). Never fatal. ---
-if [ -f /opt/scripts/patch_ck_cuda_gate.py ]; then
-  python /opt/scripts/patch_ck_cuda_gate.py --report \
-    || echo "[start] WARN comfy-kitchen CUDA gate not applied; quantized VAE decode may crash"
 fi
 
 # --- ComfyUI (foreground). Attention: prefer the KJNodes 'Patch Sage Attention'

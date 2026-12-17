@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Sanitize custom node requirements.txt to guarantee installation success:
-1. Strips torch/torchvision/torchaudio/triton so nodes never clobber or conflict with cu128.
+1. Strips torch/torchvision/torchaudio/triton so nodes never clobber or conflict with cu130.
 2. Normalizes any opencv-python variant to opencv-contrib-python-headless.
 3. Remaps onnxruntime to onnxruntime-gpu.
 4. Strips restrictive numpy<2 / numpy==1.* pins (our sitecustomize.py provides NumPy 1.x shims).
@@ -33,7 +33,7 @@ def sanitize_line(line: str) -> str | None:
     pkg = pkg_raw.lower().replace('_', '-')
     spec = m.group(2).strip()
 
-    # Protect PyTorch cu128 stack from downgrade or conflict
+    # Protect PyTorch cu130 stack from downgrade or conflict
     if pkg in ('torch', 'torchvision', 'torchaudio', 'triton'):
         return None
 

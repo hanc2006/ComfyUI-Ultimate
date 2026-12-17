@@ -59,7 +59,7 @@ except ModuleNotFoundError:
     np.float64 = float
     np.int64 = int
     np.bool = bool
-    np.complex128 = complex
+    np.complex130 = complex
     np.object_ = object
     np.str_ = str
     np.bytes_ = bytes

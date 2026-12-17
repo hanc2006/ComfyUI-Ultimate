@@ -14,7 +14,7 @@ try:
         'float_': np.float64,
         'int_': np.int64,
         'bool_': np.bool,
-        'complex_': np.complex128,
+        'complex_': np.complex130,
         'object_': np.object_,
         'str_': np.str_,
         'unicode_': np.str_,

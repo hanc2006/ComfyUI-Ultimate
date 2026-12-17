@@ -30,3 +30,4 @@ ComfyUI-Utility-MegaPack https://github.com/IxMxAMAR/ComfyUI-Utility-MegaPack.gi
 Nvidia_RTX_Nodes_ComfyUI https://github.com/Comfy-Org/Nvidia_RTX_Nodes_ComfyUI.git 38d790ded006
 Civicomfy https://github.com/MoonGoblinDev/Civicomfy.git 555e984bbcb0
 ComfyUI-RunpodDirect https://github.com/MadiatorLabs/ComfyUI-RunpodDirect.git 1c0dd562dc3f
+ComfyUI-piFlow https://github.com HEAD

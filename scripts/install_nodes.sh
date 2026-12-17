@@ -32,7 +32,7 @@ while read -r name url sha; do
 
   case "$name" in
     ComfyUI-Frame-Interpolation)
-      # Never run install.py (it pip-installs torch per-line, clobbering cu128).
+      # Never run install.py (it pip-installs torch per-line, clobbering cu130).
       if [ -f "$dest/requirements-no-cupy.txt" ]; then
         $PIP -r "$dest/requirements-no-cupy.txt" || { echo "!! reqs failed: $name"; fail=1; }
       else
